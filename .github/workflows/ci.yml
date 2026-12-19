@@ -1,0 +1,22 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: |
+            addon/backend/package-lock.json
+            addon/frontend/package-lock.json
+      - run: npm ci --prefix addon/backend
+      - run: npm ci --prefix addon/frontend
+      - run: npm run check
+      - run: docker build --file addon/Dockerfile addon
