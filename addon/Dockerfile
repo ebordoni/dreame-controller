@@ -1,6 +1,8 @@
 FROM node:24-alpine AS frontend-build
 WORKDIR /build
+RUN apk add --no-cache git
 COPY frontend/package*.json ./
+COPY frontend/.npmrc ./
 RUN npm ci
 COPY frontend/ .
 RUN npm run build

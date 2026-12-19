@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import {
-  Alert, Badge, Button, Card, Checkbox, Group, Loader, Select, Stack, Tabs, Text, Title,
+  Group, Loader, Stack, Text, Title,
 } from "@mantine/core";
+import { FamilyAlert, FamilyButton, FamilyCard, FamilyCheckbox, FamilySelect, FamilyStatusBadge, FamilyTabs } from "@ebordoni/family-ui";
 
 type Settings = { suctionLevel: number; repeats: number };
 type Room = { id: number; name: string };
@@ -47,7 +48,7 @@ function SettingsFields({
 }) {
   return (
     <Group align="end" grow>
-      <Select
+      <FamilySelect
         label="Potenza di aspirazione"
         data={suctionNames.slice(0, maxSuction + 1).map((name, index) => ({
           value: String(index), label: name,
@@ -58,7 +59,7 @@ function SettingsFields({
         }}
         allowDeselect={false}
       />
-      <Select
+      <FamilySelect
         label="Passate"
         data={["1", "2", "3"]}
         value={String(value.repeats)}
@@ -184,38 +185,38 @@ export default function App() {
     <Stack maw={900} mx="auto" p="md" gap="md">
       <Title order={1}>Dreame Controller</Title>
       {loading && <Loader />}
-      {error && <Alert color="red" title="Errore">{error}</Alert>}
-      {notice && <Alert color="green">{notice}</Alert>}
-      {!loading && vacuums.length === 0 && <Alert>Nessun robot aspirapolvere disponibile in Home Assistant.</Alert>}
+      {error && <FamilyAlert color="red" title="Errore">{error}</FamilyAlert>}
+      {notice && <FamilyAlert color="green">{notice}</FamilyAlert>}
+      {!loading && vacuums.length === 0 && <FamilyAlert>Nessun robot aspirapolvere disponibile in Home Assistant.</FamilyAlert>}
       {vacuums.length > 1 && (
-        <Select label="Robot" data={vacuums.map((vacuum) => ({
+        <FamilySelect label="Robot" data={vacuums.map((vacuum) => ({
           value: vacuum.entity_id, label: vacuum.attributes.friendly_name ?? vacuum.entity_id,
-        }))} value={selectedId} onChange={(value) => { if (value) setSelectedId(value); }} />
+        }))} value={selectedId} onChange={(value) => { if (value) setSelectedId(String(value)); }} />
       )}
       {selected && (
         <>
-          <Card withBorder>
+          <FamilyCard withBorder>
             <Stack gap="sm">
               <Group justify="space-between">
                 <Title order={2}>{selected.attributes.friendly_name ?? selected.entity_id}</Title>
-                <Badge>{selected.state}</Badge>
+                <FamilyStatusBadge>{selected.state}</FamilyStatusBadge>
               </Group>
               <Text>Batteria: {selected.attributes.battery_level ?? selected.attributes.battery ?? "—"}%</Text>
               <Text>Potenza attuale: {selected.attributes.fan_speed ?? "—"}</Text>
               <Group>
-                <Button loading={busy} onClick={() => action("start", "Pulizia avviata")}>Avvia tutto</Button>
-                <Button loading={busy} variant="light" onClick={() => action("pause", "Pulizia in pausa")}>Pausa</Button>
-                <Button loading={busy} variant="light" onClick={() => action("stop", "Pulizia fermata")}>Ferma</Button>
-                <Button loading={busy} variant="light" onClick={() => action("return_to_base", "Ritorno alla base avviato")}>Base</Button>
+                <FamilyButton loading={busy} onClick={() => action("start", "Pulizia avviata")}>Avvia tutto</FamilyButton>
+                <FamilyButton loading={busy} variant="light" onClick={() => action("pause", "Pulizia in pausa")}>Pausa</FamilyButton>
+                <FamilyButton loading={busy} variant="light" onClick={() => action("stop", "Pulizia fermata")}>Ferma</FamilyButton>
+                <FamilyButton loading={busy} variant="light" onClick={() => action("return_to_base", "Ritorno alla base avviato")}>Base</FamilyButton>
               </Group>
             </Stack>
-          </Card>
+          </FamilyCard>
 
-          <Card withBorder>
+          <FamilyCard withBorder>
             <Stack gap="sm">
               <Title order={2}>Mappa</Title>
               {mapError
-                ? <Alert color="yellow">Immagine della mappa non disponibile. Puoi comunque selezionare le stanze qui sotto.</Alert>
+                ? <FamilyAlert color="yellow">Immagine della mappa non disponibile. Puoi comunque selezionare le stanze qui sotto.</FamilyAlert>
                 : <img
                     src={apiUrl("/api/vacuums/" + selectedId + "/map?v=" + Math.floor(Date.now() / 30000))}
                     alt="Mappa corrente del robot"
@@ -223,34 +224,37 @@ export default function App() {
                     style={{ width: "100%", maxHeight: 520, objectFit: "contain" }}
                   />}
             </Stack>
-          </Card>
+          </FamilyCard>
 
-          <Card withBorder>
-            <Tabs defaultValue="clean">
-              <Tabs.List>
-                <Tabs.Tab value="clean">Nuova pulizia</Tabs.Tab>
-                <Tabs.Tab value="defaults">Predefiniti</Tabs.Tab>
-              </Tabs.List>
-              <Tabs.Panel value="clean" pt="md">
+          <FamilyCard withBorder>
+            <FamilyTabs defaultValue="clean">
+              <FamilyTabs.List>
+                <FamilyTabs.Tab value="clean">Nuova pulizia</FamilyTabs.Tab>
+                <FamilyTabs.Tab value="defaults">Predefiniti</FamilyTabs.Tab>
+              </FamilyTabs.List>
+              <FamilyTabs.Panel value="clean" pt="md">
                 <Stack>
                   <Text>Seleziona le stanze. Ogni stanza usa i predefiniti, salvo le modifiche impostate qui per questa pulizia.</Text>
                   {incompatibleSettings && (
-                    <Alert color="yellow">Disattiva la pulizia personalizzata e la sequenza stanze nell’integrazione Dreame Vacuum: altrimenti il robot ignora potenza e passate indicate qui.</Alert>
+                    <FamilyAlert color="yellow">Disattiva la pulizia personalizzata e la sequenza stanze nell’integrazione Dreame Vacuum: altrimenti il robot ignora potenza e passate indicate qui.</FamilyAlert>
                   )}
-                  {selected.rooms.length === 0 && <Alert>Nessuna stanza disponibile nella mappa selezionata.</Alert>}
+                  {selected.rooms.length === 0 && <FamilyAlert>Nessuna stanza disponibile nella mappa selezionata.</FamilyAlert>}
                   {selected.rooms.map((room) => {
                     const checked = selectedRooms.includes(room.id);
                     const effective = overrides[room.id] ?? defaults;
                     return (
-                      <Card key={room.id} withBorder padding="sm">
+                      <FamilyCard key={room.id} withBorder p="sm">
                         <Stack gap="xs">
-                          <Checkbox
+                          <FamilyCheckbox
                             label={room.name}
                             checked={checked}
-                            onChange={(event) => setSelectedRooms((current) =>
-                              event.currentTarget.checked
-                                ? [...current, room.id]
-                                : current.filter((id) => id !== room.id))}
+                            onChange={(event) => {
+                              const checked = event.currentTarget.checked;
+                              setSelectedRooms((current) =>
+                                checked
+                                  ? [...current, room.id]
+                                  : current.filter((id) => id !== room.id));
+                            }}
                           />
                           {checked && (
                             <>
@@ -260,37 +264,37 @@ export default function App() {
                                 onChange={(value) => setOverrides((current) => ({ ...current, [room.id]: value }))}
                               />
                               {overrides[room.id] && (
-                                <Button size="compact-sm" variant="subtle" onClick={() => setOverrides((current) => {
+                                <FamilyButton size="compact-sm" variant="subtle" onClick={() => setOverrides((current) => {
                                   const next = { ...current };
                                   delete next[room.id];
                                   return next;
-                                })}>Usa i predefiniti</Button>
+                                })}>Usa i predefiniti</FamilyButton>
                               )}
                             </>
                           )}
                         </Stack>
-                      </Card>
+                      </FamilyCard>
                     );
                   })}
-                  <Button
+                  <FamilyButton
                     loading={busy}
                     disabled={busy || selectedRooms.length === 0 || incompatibleSettings || maxSuction < 0 ||
                       selected.state === "unavailable" || selected.state === "unknown"}
                     onClick={() => void cleanRooms()}
                   >
                     Pulisci {selectedRooms.length} {selectedRooms.length === 1 ? "stanza" : "stanze"}
-                  </Button>
+                  </FamilyButton>
                 </Stack>
-              </Tabs.Panel>
-              <Tabs.Panel value="defaults" pt="md">
+              </FamilyTabs.Panel>
+              <FamilyTabs.Panel value="defaults" pt="md">
                 <Stack>
                   <Text>Queste impostazioni valgono per tutte le stanze e per le prossime pulizie avviate da questa applicazione.</Text>
                   <SettingsFields value={defaultDraft} maxSuction={maxSuction} onChange={setDefaultDraft} />
-                  <Button loading={busy} onClick={() => void saveDefaults()}>Salva predefiniti</Button>
+                  <FamilyButton loading={busy} onClick={() => void saveDefaults()}>Salva predefiniti</FamilyButton>
                 </Stack>
-              </Tabs.Panel>
-            </Tabs>
-          </Card>
+              </FamilyTabs.Panel>
+            </FamilyTabs>
+          </FamilyCard>
         </>
       )}
     </Stack>

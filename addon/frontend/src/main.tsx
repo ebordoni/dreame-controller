@@ -1,13 +1,16 @@
 import "@mantine/core/styles.css";
-import { MantineProvider } from "@mantine/core";
+import "@mantine/dates/styles.css";
+import "@fontsource-variable/outfit";
+import "@ebordoni/family-ui/styles.css";
+import { FamilyProvider } from "@ebordoni/family-ui";
 import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <MantineProvider defaultColorScheme="dark">
+    <FamilyProvider defaultColorScheme="dark">
       <App />
-    </MantineProvider>
+    </FamilyProvider>
   </React.StrictMode>,
 );

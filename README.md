@@ -32,6 +32,10 @@ npm run dev --prefix addon/frontend
 
 Per eseguire il backend fuori da Home Assistant, impostare `HA_BASE_URL` all'URL delle API REST e `HA_TOKEN` a un token Home Assistant. Non inserire il token nel repository. Il backend ascolta sulla porta 8103; Vite inoltra `/api` a quella porta.
 
+L'interfaccia usa Mantine 9 e il tema e i componenti condivisi [Family UI](https://github.com/ebordoni/family-ui-kit), installati da una revisione Git fissata. La fase di build Docker installa Git per recuperare la libreria; Git non viene aggiunto all'immagine finale.
+
+Per compilare frontend e backend ed eseguire i test di entrambi usare `npm run check` dalla radice. I test frontend simulano le risposte HTTP: non inviano comandi a Home Assistant o al robot.
+
 ## Scelta tecnica e limiti
 
 Il [collegamento locale diretto](https://dv.tasshack.com/configuration/local) dell'integrazione è documentato per vecchi dispositivi configurabili tramite Xiaomi Home e non fornisce la mappa. Per questo modello Dreamehome la comunicazione dipende dai server Dreame. [Valetudo](https://valetudo.cloud/pages/general/supported-robots/) non elenca il D10 Plus Gen 2. L'app può essere più veloce da usare rispetto all'app ufficiale, ma non può eliminare i tempi del cloud.
