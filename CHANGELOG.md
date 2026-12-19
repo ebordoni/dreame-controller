@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.0
+
+- Interfaccia aggiornata con il tema e i componenti condivisi Family UI.
+- Corretta la selezione delle stanze per la pulizia.
+- Aggiornate le dipendenze e aggiunti test frontend e controlli automatici di build.
+
 ## 0.2.0
 
 - Mappa corrente ed elenco delle stanze disponibili.
