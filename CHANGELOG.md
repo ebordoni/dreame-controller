@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.4.0
+
+- Aggiunto il cambio tra tema chiaro e scuro, con preferenza memorizzata nel browser.
+- Rimossa la visualizzazione della mappa; resta disponibile la selezione delle stanze dall'elenco.
+
 ## 0.3.0
 
 - Interfaccia aggiornata con il tema e i componenti condivisi Family UI.

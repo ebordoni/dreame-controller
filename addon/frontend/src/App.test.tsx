@@ -34,6 +34,8 @@ it("seleziona una stanza e invia soltanto i parametri previsti", async () => {
   const user = userEvent.setup();
   render(<StrictMode><FamilyProvider env="test"><App /></FamilyProvider></StrictMode>);
   const room = await screen.findByRole("checkbox", { name: "Cucina" });
+  expect(screen.queryByRole("img", { name: "Mappa corrente del robot" })).not.toBeInTheDocument();
+  expect(requests.some(({ path }) => /\/map(?:\?|$)/.test(path))).toBe(false);
   expect(screen.getByRole("button", { name: "Pulisci 0 stanze" })).toBeDisabled();
   await user.click(room);
   expect(room).toBeChecked();
@@ -42,6 +44,16 @@ it("seleziona una stanza e invia soltanto i parametri previsti", async () => {
   await waitFor(() => expect(room).not.toBeChecked());
   const command = requests.find(({ path, method }) => path.endsWith("/clean-rooms") && method === "POST");
   expect(command && JSON.parse(command.body!)).toEqual({ rooms: [{ id: 1, suctionLevel: 1, repeats: 1 }] });
+});
+
+it("permette di passare dal tema scuro a quello chiaro e viceversa", async () => {
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
+  const user = userEvent.setup();
+  render(<FamilyProvider env="test" defaultColorScheme="dark"><App /></FamilyProvider>);
+  await user.click(screen.getByRole("button", { name: "Attiva tema chiaro" }));
+  expect(screen.getByRole("button", { name: "Attiva tema scuro" })).toBeInTheDocument();
+  await user.click(screen.getByRole("button", { name: "Attiva tema scuro" }));
+  expect(screen.getByRole("button", { name: "Attiva tema chiaro" })).toBeInTheDocument();
 });
 
 it("impedisce la pulizia delle stanze quando la configurazione del robot è incompatibile", async () => {

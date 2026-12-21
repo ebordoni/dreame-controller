@@ -2,7 +2,8 @@ import { useEffect, useState } from "react";
 import {
   Group, Loader, Stack, Text, Title,
 } from "@mantine/core";
-import { FamilyAlert, FamilyButton, FamilyCard, FamilyCheckbox, FamilySelect, FamilyStatusBadge, FamilyTabs } from "@ebordoni/family-ui";
+import { FamilyAlert, FamilyButton, FamilyCard, FamilyCheckbox, FamilySelect, FamilyStatusBadge, FamilyTabs, FamilyThemeControl } from "@ebordoni/family-ui";
+import { IconMoon, IconSun } from "@tabler/icons-react";
 
 type Settings = { suctionLevel: number; repeats: number };
 type Room = { id: number; name: string };
@@ -79,7 +80,6 @@ export default function App() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
-  const [mapError, setMapError] = useState(false);
   const [defaults, setDefaults] = useState<Settings>(initialSettings);
   const [defaultDraft, setDefaultDraft] = useState<Settings>(initialSettings);
   const [selectedRooms, setSelectedRooms] = useState<number[]>([]);
@@ -116,7 +116,6 @@ export default function App() {
     let active = true;
     setSelectedRooms([]);
     setOverrides({});
-    setMapError(false);
     void jsonRequest<{ settings: Settings }>("/api/vacuums/" + selectedId + "/defaults")
       .then(({ settings }) => {
         if (active) { setDefaults(settings); setDefaultDraft(settings); }
@@ -183,7 +182,11 @@ export default function App() {
 
   return (
     <Stack maw={900} mx="auto" p="md" gap="md">
-      <Title order={1}>Dreame Controller</Title>
+      <Group justify="space-between" wrap="nowrap" gap="sm">
+        <Title order={1}>Dreame Controller</Title>
+        <FamilyThemeControl darkLabel="Attiva tema scuro" lightLabel="Attiva tema chiaro"
+          darkIcon={<IconMoon size={20} aria-hidden="true" />} lightIcon={<IconSun size={20} aria-hidden="true" />} />
+      </Group>
       {loading && <Loader />}
       {error && <FamilyAlert color="red" title="Errore">{error}</FamilyAlert>}
       {notice && <FamilyAlert color="green">{notice}</FamilyAlert>}
@@ -209,20 +212,6 @@ export default function App() {
                 <FamilyButton loading={busy} variant="light" onClick={() => action("stop", "Pulizia fermata")}>Ferma</FamilyButton>
                 <FamilyButton loading={busy} variant="light" onClick={() => action("return_to_base", "Ritorno alla base avviato")}>Base</FamilyButton>
               </Group>
-            </Stack>
-          </FamilyCard>
-
-          <FamilyCard withBorder>
-            <Stack gap="sm">
-              <Title order={2}>Mappa</Title>
-              {mapError
-                ? <FamilyAlert color="yellow">Immagine della mappa non disponibile. Puoi comunque selezionare le stanze qui sotto.</FamilyAlert>
-                : <img
-                    src={apiUrl("/api/vacuums/" + selectedId + "/map?v=" + Math.floor(Date.now() / 30000))}
-                    alt="Mappa corrente del robot"
-                    onError={() => setMapError(true)}
-                    style={{ width: "100%", maxHeight: 520, objectFit: "contain" }}
-                  />}
             </Stack>
           </FamilyCard>
 
